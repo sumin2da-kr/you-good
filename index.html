@@ -487,7 +487,7 @@
       }
     }
 
-    // 화면 위쪽 양 모서리에서 크고 많게 터진 뒤 빠르게 사라지는 폭죽 효과
+    // 화면 위쪽 양 모서리에서 입자 3배·이전 크기로 터진 뒤 빠르게 사라지는 폭죽 효과
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
       const ctx = canvas.getContext('2d');
@@ -496,7 +496,7 @@
 
       const colors = ['#2563EB', '#FACC15', '#EF4444', '#60A5FA', '#FDE047', '#A78BFA', '#34D399', '#F472B6'];
       const particles = [];
-      const total = 220;
+      const total = 660;
 
       for (let i = 0; i < total; i++) {
         const isLeft = i % 2 === 0;
@@ -507,13 +507,15 @@
         const baseAngle = isLeft ? Math.PI * 0.25 : Math.PI * 0.75;
         const angle = baseAngle + (Math.random() - 0.5) * 1.1;
         const burstSpeed = 14 + Math.random() * 14;
+        const w = 7 + Math.random() * 7;
+        const h = 10 + Math.random() * 8;
 
         particles.push({
           x: originX,
           y: originY,
           isDot,
-          w: isDot ? 7 + Math.random() * 5 : 8 + Math.random() * 8,
-          h: isDot ? 7 + Math.random() * 5 : 14 + Math.random() * 12,
+          w,
+          h,
           color: colors[Math.floor(Math.random() * colors.length)],
           vx: Math.cos(angle) * burstSpeed,
           vy: Math.sin(angle) * burstSpeed,
