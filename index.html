@@ -487,7 +487,7 @@
       }
     }
 
-    // 화면 위쪽 양 모서리에서 안쪽·아래로 터지는 폭죽(컨페티) 효과
+    // 화면 위쪽 양 모서리에서 '퐝!' 터진 뒤 잔잔하게 흩어지는 폭죽 효과
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
       const ctx = canvas.getContext('2d');
@@ -496,26 +496,35 @@
 
       const colors = ['#2563EB', '#FACC15', '#EF4444', '#60A5FA', '#FDE047', '#A78BFA', '#34D399', '#F472B6'];
       const particles = [];
-      const total = 180;
+      const total = 110;
 
       for (let i = 0; i < total; i++) {
         const isLeft = i % 2 === 0;
-        const originX = isLeft ? -10 : canvas.width + 10;
-        const originY = -10 + Math.random() * 40;
-        const baseAngle = isLeft ? Math.PI * 0.28 : Math.PI * 0.72;
-        const spreadAngle = baseAngle + (Math.random() - 0.5) * 0.75;
-        const speed = 7 + Math.random() * 8;
+        const isDot = i % 3 === 0;
+        const originX = isLeft ? 8 + Math.random() * 24 : canvas.width - 8 - Math.random() * 24;
+        const originY = 8 + Math.random() * 28;
+
+        const baseAngle = isLeft ? Math.PI * 0.24 : Math.PI * 0.76;
+        const angle = baseAngle + (Math.random() - 0.5) * 0.95;
+        const burstSpeed = 10 + Math.random() * 11;
 
         particles.push({
           x: originX,
           y: originY,
-          w: 7 + Math.random() * 7,
-          h: 10 + Math.random() * 8,
+          isDot,
+          w: isDot ? 3.5 + Math.random() * 2.5 : 4 + Math.random() * 4,
+          h: isDot ? 3.5 + Math.random() * 2.5 : 8 + Math.random() * 7,
           color: colors[Math.floor(Math.random() * colors.length)],
-          vx: Math.cos(spreadAngle) * speed,
-          vy: Math.sin(spreadAngle) * speed,
+          vx: Math.cos(angle) * burstSpeed,
+          vy: Math.sin(angle) * burstSpeed,
+          drag: 0.91 + Math.random() * 0.04,
+          gravity: 0.06 + Math.random() * 0.05,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.05 + Math.random() * 0.06,
           angle: Math.random() * 360,
-          spin: (Math.random() - 0.5) * 14,
+          spin: (Math.random() - 0.5) * 10,
+          life: 0,
+          maxLife: 115 + Math.floor(Math.random() * 55),
           opacity: 1
         });
       }
@@ -525,28 +534,44 @@
         frame++;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        let activeCount = 0;
+        let alive = 0;
         for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.16;
-          p.vx *= 0.99;
-          p.angle += p.spin;
-          if (frame > 85) p.opacity = Math.max(0, p.opacity - 0.025);
+          p.life++;
+          if (p.life > p.maxLife) continue;
 
-          if (p.opacity > 0 && p.y < canvas.height + 60) {
-            activeCount++;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.swayPhase += p.swaySpeed;
+
+          const driftX = Math.sin(p.swayPhase) * 0.65;
+          p.x += p.vx + driftX;
+          p.y += p.vy;
+          p.angle += p.spin * (p.life < 20 ? 1 : 0.35);
+
+          const progress = p.life / p.maxLife;
+          const fade = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
+          const twinkle = 0.78 + 0.22 * Math.sin(p.life * 0.25 + p.swayPhase);
+          p.opacity = fade * twinkle;
+
+          if (p.opacity > 0.02 && p.y < canvas.height + 50) {
+            alive++;
             ctx.save();
             ctx.globalAlpha = p.opacity;
             ctx.translate(p.x, p.y);
             ctx.rotate((p.angle * Math.PI) / 180);
             ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            if (p.isDot) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.w * 0.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            }
             ctx.restore();
           }
         }
 
-        if (activeCount > 0 && frame < 190) {
+        if (alive > 0 && frame < 220) {
           requestAnimationFrame(animate);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
