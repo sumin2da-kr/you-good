@@ -232,7 +232,7 @@
 
   <!-- 추가 / 수정 모달 -->
   <div id="modal-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
         <h2 id="modal-title" class="text-lg font-bold text-gray-900">새 채용공고</h2>
         <button id="modal-close" type="button" class="text-gray-400 hover:text-gray-700 p-1">
@@ -262,6 +262,28 @@
             required
             class="w-full h-12 px-4 box-border text-base border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 appearance-none min-w-0"
           />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-salary" class="block text-sm font-medium text-gray-700 mb-1.5">급여</label>
+            <input
+              id="input-salary"
+              type="text"
+              placeholder="예: 연봉 4,500만"
+              class="w-full h-12 px-4 box-border text-base border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+          </div>
+
+          <div>
+            <label for="input-region" class="block text-sm font-medium text-gray-700 mb-1.5">지역</label>
+            <input
+              id="input-region"
+              type="text"
+              placeholder="예: 서울 강남구"
+              class="w-full h-12 px-4 box-border text-base border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+          </div>
         </div>
 
         <div>
@@ -323,6 +345,8 @@
     const jobForm = document.getElementById('job-form');
     const inputCompany = document.getElementById('input-company');
     const inputDeadline = document.getElementById('input-deadline');
+    const inputSalary = document.getElementById('input-salary');
+    const inputRegion = document.getElementById('input-region');
     const inputLink = document.getElementById('input-link');
     const toastEl = document.getElementById('toast');
 
@@ -670,6 +694,13 @@
           ? `<a href="${escapeHtml(job.link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium underline underline-offset-2 ${isDDayCard ? 'text-white' : 'text-gray-500 hover:text-gray-900'} truncate max-w-[180px]" onclick="event.stopPropagation()">링크 열기</a>`
           : '';
 
+        const metaParts = [];
+        if (job.salary) metaParts.push(escapeHtml(job.salary));
+        if (job.region) metaParts.push(escapeHtml(job.region));
+        const metaHtml = metaParts.length > 0
+          ? `<div class="text-xs ${subTextClass} mt-1.5 truncate">${metaParts.join(' · ')}</div>`
+          : '';
+
         wrapper.innerHTML = `
           ${leftActions}
           ${rightActions}
@@ -687,6 +718,7 @@
               <span>마감: ${formatDeadline(job.deadline)}</span>
               ${linkHtml}
             </div>
+            ${metaHtml}
           </div>
         `;
 
@@ -802,6 +834,8 @@
       modalTitle.textContent = job ? '채용공고 수정' : '새 채용공고';
       inputCompany.value = job ? job.company : '';
       inputDeadline.value = job ? job.deadline : '';
+      inputSalary.value = job ? (job.salary || '') : '';
+      inputRegion.value = job ? (job.region || '') : '';
       inputLink.value = job ? (job.link || '') : '';
       modalOverlay.classList.remove('hidden');
       modalOverlay.classList.add('flex');
@@ -826,6 +860,8 @@
       e.preventDefault();
       const company = inputCompany.value.trim();
       const deadline = inputDeadline.value;
+      const salary = inputSalary.value.trim();
+      const region = inputRegion.value.trim();
       const link = inputLink.value.trim();
       if (!company || !deadline) return;
 
@@ -834,6 +870,8 @@
         if (target) {
           target.company = company;
           target.deadline = deadline;
+          target.salary = salary;
+          target.region = region;
           target.link = link;
         }
       } else {
@@ -841,6 +879,8 @@
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           company,
           deadline,
+          salary,
+          region,
           link,
           favorite: false,
           completed: false
