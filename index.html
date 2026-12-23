@@ -289,10 +289,10 @@
     </div>
   </div>
 
-  <!-- 축하 토스트 -->
+  <!-- 축하 토스트 (화면 하단) -->
   <div
     id="toast"
-    class="fixed top-6 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-3 rounded-full text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap"
+    class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-3 rounded-full text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap"
   >
     지원 완료! 수고하셨습니다
   </div>
@@ -385,7 +385,6 @@
       const targetStart = new Date(target.getFullYear(), target.getMonth(), target.getDate());
       const diffDays = Math.round((targetStart - todayStart) / (1000 * 60 * 60 * 24));
       const isPast = target.getTime() < now.getTime();
-      const isToday = diffDays === 0 && !isPast;
 
       if (diffDays === 0) return { label: 'D-Day', isDDay: true, isPast };
       if (isPast || diffDays < 0) return { label: '마감', isDDay: false, isPast: true };
@@ -488,7 +487,7 @@
       }
     }
 
-    // 화면 전체 폭죽(컨페티) 효과
+    // 화면 아래에서 위로 솟구치는 폭죽(컨페티) 효과
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
       const ctx = canvas.getContext('2d');
@@ -500,14 +499,16 @@
       const total = 180;
 
       for (let i = 0; i < total; i++) {
+        const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.15;
+        const speed = 11 + Math.random() * 9;
         particles.push({
-          x: canvas.width * Math.random(),
-          y: -20 - Math.random() * canvas.height * 0.4,
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height + 10 + Math.random() * 30,
           w: 7 + Math.random() * 7,
           h: 10 + Math.random() * 8,
           color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 8,
-          vy: 4 + Math.random() * 6,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed,
           angle: Math.random() * 360,
           spin: (Math.random() - 0.5) * 14,
           opacity: 1
@@ -523,11 +524,12 @@
         for (const p of particles) {
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.12;
+          p.vy += 0.24;
+          p.vx *= 0.99;
           p.angle += p.spin;
-          if (frame > 90) p.opacity = Math.max(0, p.opacity - 0.02);
+          if (frame > 85) p.opacity = Math.max(0, p.opacity - 0.025);
 
-          if (p.opacity > 0 && p.y < canvas.height + 40) {
+          if (p.opacity > 0 && p.y < canvas.height + 60) {
             activeCount++;
             ctx.save();
             ctx.globalAlpha = p.opacity;
@@ -539,7 +541,7 @@
           }
         }
 
-        if (activeCount > 0 && frame < 180) {
+        if (activeCount > 0 && frame < 190) {
           requestAnimationFrame(animate);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
